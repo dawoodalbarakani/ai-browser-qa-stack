@@ -66,7 +66,7 @@ Endpoints:
 - Syngrisi visual testing: `https://<SYNGRISI_DOMAIN>`
 - Remote MCP: `https://<MCP_DOMAIN>/mcp`
 
-Read [deployment](docs/deployment.md), [WebQA integration](docs/webqa.md), [Syngrisi integration](docs/syngrisi.md), [architecture](docs/architecture.md), and [security](docs/security.md).
+Try the [runnable Playwright + Syngrisi visual example](examples/visual-playwright/README.md). Read [deployment](docs/deployment.md), [WebQA integration](docs/webqa.md), [Syngrisi integration](docs/syngrisi.md), [architecture](docs/architecture.md), and [security](docs/security.md).
 
 ## Model routing
 

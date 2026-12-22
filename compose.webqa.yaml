@@ -81,7 +81,6 @@ services:
       litellm:
         condition: service_started
     networks:
-      - edge
       - webqa_data
       - model_egress
     cap_drop:

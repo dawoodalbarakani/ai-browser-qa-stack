@@ -23,7 +23,7 @@
 - `browser_egress`: outbound network for browser navigation.
 - `model_egress`: outbound network for LiteLLM and WebQA model calls.
 - `syngrisi_data`: internal-only network for Syngrisi and MongoDB.
-- `webqa_data`: internal-only network for WebQA backend, PostgreSQL, and Redis.
+- `webqa_data`: internal-only network for WebQA backend, frontend, PostgreSQL, and Redis. The backend is deliberately not attached to the public-facing `edge` network.
 
 The browser egress network is not an SSRF firewall. Production deployments should add an egress proxy/firewall and allowlist approved test hosts. Deny cloud metadata addresses and private/internal ranges unless explicitly required.
 
