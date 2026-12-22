@@ -42,7 +42,7 @@ jobs:
         run: python -m json.tool webqa/seccomp_profile.json >/dev/null
       - name: Validate dashboard Nginx configuration
         run: |
-          docker run --rm -v "$PWD/dashboard/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine nginx -t
+          docker run --rm -v "$PWD/dashboard/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.31.11-alpine nginx -t
       - name: Build application images
         timeout-minutes: 45
         run: |
