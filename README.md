@@ -31,7 +31,7 @@ Playwright test runner --> Syngrisi Playwright SDK --> visual checks
 
 ## Quick start
 
-Requirements: Docker Engine, Docker Compose v2, DNS records for the four public hostnames, and inbound TCP 80/443 (UDP 443 optional).
+Requirements: Docker Engine, Docker Compose v2, DNS records for the five public hostnames, and inbound TCP 80/443 (UDP 443 optional).
 
 ```bash
 git clone https://github.com/dawoodalbarakani/ai-browser-qa-stack.git
@@ -40,7 +40,7 @@ cp .env.example .env
 ```
 
 Configure `.env`:
-- Set `MCP_DOMAIN`, `SYNGRISI_DOMAIN`, `WEBQA_DOMAIN`, and `DASHBOARD_DOMAIN`.
+- Set `MCP_DOMAIN`, `SYNGRISI_DOMAIN`, `WEBQA_DOMAIN`, `DASHBOARD_DOMAIN`, and `WEBQA_MCP_DOMAIN`.
 - Set the MCP and operator Basic Auth users/password hashes.
 - Set `LITELLM_MASTER_KEY`, `SYNGRISI_SESSION_STORE_KEY`, and `WEBQA_DB_PASSWORD`.
 - Add provider API keys and generate a restricted `WEBQA_LLM_API_KEY` virtual key (see [docs/webqa.md](docs/webqa.md)).

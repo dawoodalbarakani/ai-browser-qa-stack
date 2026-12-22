@@ -13,7 +13,7 @@
 cp .env.example .env
 ```
 
-Configure all four domains, ACME email, credentials, provider keys, and tested image tags. Generate independent Caddy password hashes for MCP and operator access:
+Configure all five domains, ACME email, credentials, provider keys, and tested image tags. Generate independent Caddy password hashes for MCP and operator access:
 
 ```bash
 docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_LONG_PASSWORD'
