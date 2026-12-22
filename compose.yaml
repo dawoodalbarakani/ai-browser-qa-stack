@@ -3,21 +3,21 @@ name: ai-browser-qa-stack
 services:
   caddy:
     profiles: ["standalone"]
-    image: ${CADDY_IMAGE:?Set CADDY_IMAGE in .env}
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
     restart: unless-stopped
     depends_on:
       - playwright-mcp
       - syngrisi
     environment:
-      MCP_DOMAIN: ${MCP_DOMAIN:?Set MCP_DOMAIN in .env}
-      MCP_USER: ${MCP_USER:?Set MCP_USER in .env}
-      MCP_PASSWORD_HASH: ${MCP_PASSWORD_HASH:?Set MCP_PASSWORD_HASH in .env}
-      SYNGRISI_DOMAIN: ${SYNGRISI_DOMAIN:?Set SYNGRISI_DOMAIN in .env}
-      WEBQA_DOMAIN: ${WEBQA_DOMAIN:?Set WEBQA_DOMAIN in .env}
-      DASHBOARD_DOMAIN: ${DASHBOARD_DOMAIN:?Set DASHBOARD_DOMAIN in .env}
-      WEBQA_MCP_DOMAIN: ${WEBQA_MCP_DOMAIN:?Set WEBQA_MCP_DOMAIN in .env}
-      OPS_USER: ${OPS_USER:?Set OPS_USER in .env}
-      OPS_PASSWORD_HASH: ${OPS_PASSWORD_HASH:?Set OPS_PASSWORD_HASH in .env}
+      MCP_DOMAIN: ${MCP_DOMAIN:-mcp.example.invalid}
+      MCP_USER: ${MCP_USER:-qa-agent}
+      MCP_PASSWORD_HASH: ${MCP_PASSWORD_HASH:-REPLACE_WITH_CADDY_BCRYPT_HASH}
+      SYNGRISI_DOMAIN: ${SYNGRISI_DOMAIN:-visual.example.invalid}
+      WEBQA_DOMAIN: ${WEBQA_DOMAIN:-webqa.example.invalid}
+      DASHBOARD_DOMAIN: ${DASHBOARD_DOMAIN:-qa.example.invalid}
+      WEBQA_MCP_DOMAIN: ${WEBQA_MCP_DOMAIN:-mcp-webqa.example.invalid}
+      OPS_USER: ${OPS_USER:-qa-operator}
+      OPS_PASSWORD_HASH: ${OPS_PASSWORD_HASH:-REPLACE_WITH_ANOTHER_CADDY_BCRYPT_HASH}
     ports:
       - "80:80"
       - "443:443"
