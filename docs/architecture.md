@@ -8,7 +8,7 @@
 | English dashboard | Operator links and live service checks | Caddy only |
 | Playwright MCP | Remote browser navigation and interaction | Caddy only |
 | LiteLLM | OpenAI-compatible multi-provider model API | Internal only |
-| WebQA backend | AI test orchestration and job management | Caddy via frontend |
+| WebQA backend | AI test orchestration and job management | Internal API network only |
 | WebQA frontend | Test cases, schedules, execution history, API keys | Caddy only |
 | WebQA MCP | Remote Streamable HTTP tools for running tests and reading reports | Caddy only; optional profile |
 | WebQA PostgreSQL | WebQA persistence | Internal only |

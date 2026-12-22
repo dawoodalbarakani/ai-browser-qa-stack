@@ -23,7 +23,7 @@ docker compose up -d litellm
 docker compose run --rm --no-deps --entrypoint python litellm -c 'import json,os,urllib.request; body=json.dumps({"models":["qa-openai","qa-anthropic","qa-gemini"],"metadata":{"purpose":"webqa-agent"}}).encode(); req=urllib.request.Request("http://litellm:4000/key/generate",data=body,headers={"Authorization":"Bearer "+os.environ["LITELLM_MASTER_KEY"],"Content-Type":"application/json"}); print(json.load(urllib.request.urlopen(req))["key"])'
 ```
 
-Store the returned key as `WEBQA_LLM_API_KEY`; never use the LiteLLM master key as the WebQA application key.
+Store the returned key as `WEBQA_LLM_API_KEY`; never use the LiteLLM master key as the WebQA application key. If you configured only one provider, also narrow `WEBQA_LLM_AVAILABLE_MODELS` and `WEBQA_LLM_GEN_MODELS` to the aliases you actually enabled, and set the default model accordingly.
 
 4. Generate the Caddy operator password hash:
 
@@ -37,7 +37,7 @@ Set the resulting hash as `OPS_PASSWORD_HASH`.
 
 ```bash
 docker compose -f compose.yaml -f compose.webqa.yaml config --quiet
-docker compose -f compose.yaml -f compose.webqa.yaml build webqa-be webqa-fe dashboard
+docker compose -f compose.yaml -f compose.webqa.yaml build syngrisi webqa-be webqa-fe dashboard
 docker compose -f compose.yaml -f compose.webqa.yaml up -d
 docker compose -f compose.yaml -f compose.webqa.yaml ps
 ```

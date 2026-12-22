@@ -47,10 +47,11 @@ Configure `.env`:
 - Add provider API keys and generate a restricted `WEBQA_LLM_API_KEY` virtual key (see [docs/webqa.md](docs/webqa.md)).
 - Pin container image tags/digests and `WEBQA_COMMIT` to reviewed versions before production.
 
-Generate Caddy password hashes:
+Generate two independent Caddy password hashes (one for MCP clients and one for operator access):
 
 ```bash
-docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_LONG_PASSWORD'
+docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_MCP_PASSWORD'
+docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_OPERATOR_PASSWORD'
 ```
 
 Validate and launch the complete stack:
@@ -90,4 +91,4 @@ See [ROADMAP.md](ROADMAP.md).
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
