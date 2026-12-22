@@ -10,8 +10,9 @@ async function checkService(service) {
   badge.textContent = 'Checking';
   badge.className = 'status checking';
   try {
-    const response = await fetch(service.url, { cache: 'no-store', signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const response = await fetch(service.url, { cache: 'no-store', redirect: 'manual', signal: AbortSignal.timeout(5000) });
+    const isRedirect = response.status >= 300 && response.status < 400;
+    if (!response.ok && !isRedirect) throw new Error(`HTTP ${response.status}`);
     badge.textContent = 'Operational';
     badge.className = 'status';
   } catch {
