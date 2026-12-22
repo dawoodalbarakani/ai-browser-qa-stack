@@ -14,3 +14,8 @@
 
   respond / "AI Browser QA Stack MCP gateway" 200
 }
+
+{$SYNGRISI_DOMAIN} {
+  encode zstd gzip
+  reverse_proxy syngrisi:3000
+}

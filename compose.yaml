@@ -6,10 +6,12 @@ services:
     restart: unless-stopped
     depends_on:
       - playwright-mcp
+      - syngrisi
     environment:
       MCP_DOMAIN: ${MCP_DOMAIN:?Set MCP_DOMAIN in .env}
       MCP_USER: ${MCP_USER:?Set MCP_USER in .env}
       MCP_PASSWORD_HASH: ${MCP_PASSWORD_HASH:?Set MCP_PASSWORD_HASH in .env}
+      SYNGRISI_DOMAIN: ${SYNGRISI_DOMAIN:?Set SYNGRISI_DOMAIN in .env}
     ports:
       - "80:80"
       - "443:443"
@@ -66,6 +68,61 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  syngrisi:
+    build:
+      context: ./syngrisi
+      dockerfile: Dockerfile
+      args:
+        SY_VERSION: ${SYNGRISI_NPM_TAG:-latest}
+    image: ai-browser-qa-syngrisi:${SYNGRISI_IMAGE_TAG:-local}
+    restart: unless-stopped
+    init: true
+    depends_on:
+      syngrisi-db:
+        condition: service_healthy
+    environment:
+      SYNGRISI_DB_URI: mongodb://syngrisi-db:27017/SyngrisiDb
+      SYNGRISI_IMAGES_PATH: /usr/src/syngrisi/baselines/
+      SYNGRISI_AUTH: ${SYNGRISI_AUTH:-true}
+      SYNGRISI_TEST_MODE: "false"
+      SYNGRISI_DISABLE_FIRST_RUN: ${SYNGRISI_DISABLE_FIRST_RUN:-false}
+      SYNGRISI_PAGINATION_SIZE: ${SYNGRISI_PAGINATION_SIZE:-50}
+      SYNGRISI_SESSION_STORE_KEY: ${SYNGRISI_SESSION_STORE_KEY:?Set SYNGRISI_SESSION_STORE_KEY in .env}
+      SYNGRISI_APP_PORT: "3000"
+      SYNGRISI_HTTP_LOG: "false"
+      SYNGRISI_DISABLE_DEV_CORS: "true"
+      SYNGRISI_RCA: ${SYNGRISI_RCA:-false}
+    volumes:
+      - syngrisi_images:/usr/src/syngrisi/baselines
+      - syngrisi_backups:/usr/src/syngrisi/backups
+    networks:
+      - edge
+      - syngrisi_data
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+  syngrisi-db:
+    image: ${MONGODB_IMAGE:-mongo:8.0}
+    restart: unless-stopped
+    command: ["--bind_ip_all", "--noauth"]
+    volumes:
+      - syngrisi_mongodb:/data/db
+    networks:
+      - syngrisi_data
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+
   ollama:
     image: ${OLLAMA_IMAGE:?Set OLLAMA_IMAGE in .env}
     profiles: ["local"]
@@ -87,8 +144,14 @@ networks:
     driver: bridge
   model_egress:
     driver: bridge
+  syngrisi_data:
+    driver: bridge
+    internal: true
 
 volumes:
   caddy_data:
   caddy_config:
   ollama_data:
+  syngrisi_images:
+  syngrisi_backups:
+  syngrisi_mongodb:

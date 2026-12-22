@@ -3,9 +3,9 @@
 ## Requirements
 
 - Linux host with Docker Engine and Docker Compose v2.
-- DNS A/AAAA record for `MCP_DOMAIN` pointing to the host.
+- DNS A/AAAA records for `MCP_DOMAIN` and `SYNGRISI_DOMAIN` pointing to the host.
 - Inbound TCP 80/443 and UDP 443 if HTTP/3 is desired.
-- Outbound HTTPS access for model providers and browser test targets.
+- Outbound HTTPS access for model providers, npm registry during Syngrisi build, and browser test targets.
 
 ## Bootstrap
 
@@ -13,42 +13,30 @@
 cp .env.example .env
 ```
 
-Edit `.env` and set:
-- `MCP_DOMAIN`
-- `MCP_USER`
-- `MCP_PASSWORD_HASH`
-- `LITELLM_MASTER_KEY`
-- provider keys
-- tested image tags/digests
-
-Generate the password hash:
+Configure hostnames, ACME email, credentials, provider keys, and tested image tags. Generate the MCP password hash:
 
 ```bash
 docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_LONG_PASSWORD'
 ```
 
-Copy the resulting hash into `MCP_PASSWORD_HASH`. Do not put the plaintext password in `.env`.
+Set `MCP_PASSWORD_HASH` to the resulting hash. Generate independent long random values for `LITELLM_MASTER_KEY` and `SYNGRISI_SESSION_STORE_KEY`.
 
 Validate and start:
 
 ```bash
 docker compose config --quiet
+docker compose build syngrisi
 docker compose up -d
 docker compose ps
-docker compose logs -f caddy playwright-mcp litellm
+docker compose logs -f caddy playwright-mcp litellm syngrisi syngrisi-db
 ```
 
-## Remote endpoint
+## Endpoints
 
-`https://<MCP_DOMAIN>/mcp`
+- Remote MCP: `https://<MCP_DOMAIN>/mcp`
+- Syngrisi visual testing UI: `https://<SYNGRISI_DOMAIN>`
 
-Configure the MCP client with an HTTP Basic Authorization header. For username `qa-agent` and password `YOUR_LONG_PASSWORD`, the header value is `Basic ` followed by the Base64 encoding of `qa-agent:YOUR_LONG_PASSWORD`. Generate it locally:
-
-```bash
-printf '%s' 'qa-agent:YOUR_LONG_PASSWORD' | base64
-```
-
-Do not commit the generated header or password.
+Complete Syngrisi's first-run setup, create a project, and generate a project API key. Follow [Syngrisi integration](syngrisi.md) to configure Playwright SDK tests.
 
 ## Optional Ollama
 
@@ -61,16 +49,21 @@ docker compose exec ollama ollama pull llama3.2
 
 ```bash
 docker compose ps
-docker compose logs --tail=200 caddy playwright-mcp litellm
+docker compose logs --tail=200 caddy playwright-mcp litellm syngrisi syngrisi-db
 docker compose restart
 docker compose down
 ```
 
 Do not use `docker compose down -v` unless intentionally deleting all persistent data.
 
+## Backups
+
+Back up MongoDB and the `syngrisi_images` and `syngrisi_backups` volumes together. Test restores before production use.
+
 ## Troubleshooting
 
-- TLS fails: verify DNS and inbound ports 80/443, and inspect `docker compose logs caddy`.
-- MCP returns 401: check the Basic Auth username/password and regenerate the Caddy hash if needed.
-- MCP cannot reach browser service: check both services are attached to `mcp_private` and inspect Playwright MCP logs.
-- Provider calls fail: inspect LiteLLM logs and confirm the provider key, model ID, and provider account access.
+- TLS fails: verify both DNS records and inbound ports 80/443; inspect Caddy logs.
+- MCP returns 401: check Basic Auth credentials and regenerate the Caddy hash.
+- Syngrisi is unavailable: inspect application logs and confirm its MongoDB healthcheck is passing.
+- Visual checks fail to upload: verify the SDK URL, project API key, and that the runner can reach Syngrisi.
+- Provider calls fail: inspect LiteLLM logs and confirm the provider key and model ID.

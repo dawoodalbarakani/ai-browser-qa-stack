@@ -1,37 +1,35 @@
 # AI Browser QA Stack
 
-Self-hosted foundation for AI-assisted browser testing, UX quality checks, remote Playwright MCP access, and visual regression workflows.
+Self-hosted platform foundation for AI-assisted browser testing, remote Playwright MCP, multi-provider model routing, and visual regression.
 
-**Status:** early alpha — infrastructure foundation. The first implementation includes a remote MCP gateway, Playwright MCP, LiteLLM multi-provider routing, and Docker Compose. WebQA Agent, Syngrisi, and the English dashboard are tracked as integration milestones and are not yet bundled as a turnkey unified stack.
+**Status:** early alpha. The Compose stack now includes Caddy, remote Playwright MCP, LiteLLM, and Syngrisi with MongoDB-backed visual artifact storage. WebQA Agent orchestration and the English unified dashboard remain planned integration work; this is not yet a fully unified turnkey QA product.
 
-## Goals
+## Features
 
-- Remote Playwright MCP over HTTPS with gateway authentication.
-- Provider-neutral model routing through LiteLLM (OpenAI, Anthropic, Gemini, and optional Ollama).
-- Docker Compose deployment with private service networks and persistent volumes.
-- A documented path to integrate WebQA Agent and Syngrisi without tightly coupling upstream releases.
-- English-first operator documentation and dashboard integration.
+- Remote Playwright MCP over HTTPS with gateway Basic Auth.
+- LiteLLM model routing for OpenAI, Anthropic, Gemini, and optional Ollama.
+- Syngrisi visual regression UI, baselines, diffs, and Playwright SDK integration.
+- Docker Compose deployment with private database networks and persistent volumes.
+- English operator documentation.
 
-## Architecture (phase 1)
+## Architecture
 
 ```text
-Remote MCP client
-      |
-   HTTPS :443
-      |
-    Caddy  ---- auth ----> Playwright MCP (private Docker network)
-                                  |
-                             browser egress
+MCP client --HTTPS--> Caddy --auth--> Playwright MCP --browser egress--> target sites
+                          |
+                          +--HTTPS--> Syngrisi UI --> MongoDB (private)
+                                         ^
+                                         |
+                                Playwright SDK tests
 
-WebQA / future orchestrator ---> LiteLLM ---> OpenAI / Anthropic / Gemini
-                                             `--> optional Ollama
+Future WebQA orchestration --> LiteLLM --> model providers
 ```
 
-Only Caddy publishes host ports. Playwright MCP and LiteLLM are not published directly.
+Only Caddy publishes host ports. Playwright MCP, LiteLLM, and MongoDB are not published directly.
 
 ## Quick start
 
-Requirements: Docker Engine, Docker Compose v2, a DNS record pointing `MCP_DOMAIN` to this host, and ports 80/443 reachable for Caddy-managed TLS.
+Requirements: Docker Engine, Docker Compose v2, DNS records for both public hostnames, and inbound TCP 80/443 (UDP 443 optional).
 
 ```bash
 git clone https://github.com/dawoodalbarakani/ai-browser-qa-stack.git
@@ -40,67 +38,50 @@ cp .env.example .env
 ```
 
 Edit `.env`:
-- Set `MCP_DOMAIN` to your real DNS name.
-- Set `MCP_USER` to a dedicated MCP username.
-- Set provider API keys for the providers you will use.
-- Set `LITELLM_MASTER_KEY` to a long random value.
-- Set the image variables to tested, pinned image tags before production.
+- Set `MCP_DOMAIN` and `SYNGRISI_DOMAIN` to DNS names pointing to this host.
+- Set `ACME_EMAIL` and `MCP_USER`.
+- Set `MCP_PASSWORD_HASH` and a unique `LITELLM_MASTER_KEY`.
+- Set a long random `SYNGRISI_SESSION_STORE_KEY`.
+- Add provider API keys as required.
+- Pin all images and the Syngrisi npm version to tested releases before production.
 
-Generate a Caddy-compatible password hash and put the output in `MCP_PASSWORD_HASH`:
+Generate the MCP password hash:
 
 ```bash
-docker run --rm ${CADDY_IMAGE:-caddy:2-alpine} caddy hash-password --plaintext 'REPLACE_WITH_A_LONG_PASSWORD'
+docker run --rm caddy:2-alpine caddy hash-password --plaintext 'REPLACE_WITH_A_LONG_PASSWORD'
 ```
 
-Then validate and start:
+Validate and launch:
 
 ```bash
 docker compose config --quiet
+docker compose build syngrisi
 docker compose up -d
 docker compose ps
-docker compose logs -f caddy playwright-mcp litellm
+docker compose logs -f caddy playwright-mcp litellm syngrisi syngrisi-db
 ```
 
-Remote MCP endpoint:
+Endpoints:
+- Remote MCP: `https://<MCP_DOMAIN>/mcp`
+- Syngrisi UI: `https://<SYNGRISI_DOMAIN>`
 
-```text
-https://<MCP_DOMAIN>/mcp
-```
-
-The endpoint uses HTTP Basic authentication at Caddy. Configure your MCP client to send the matching `Authorization: Basic ...` header. See [remote MCP client configuration](mcp/client-config.example.json).
+See [docs/deployment.md](docs/deployment.md), [docs/syngrisi.md](docs/syngrisi.md), [docs/architecture.md](docs/architecture.md), and [docs/security.md](docs/security.md).
 
 ## Model routing
 
-LiteLLM exposes provider aliases defined in [litellm/config.yaml](litellm/config.yaml):
-- `qa-openai`
-- `qa-anthropic`
-- `qa-gemini`
-- `qa-ollama` (requires the optional local profile)
+LiteLLM exposes the aliases in [litellm/config.yaml](litellm/config.yaml): `qa-openai`, `qa-anthropic`, `qa-gemini`, and optional `qa-ollama`. The identifiers are examples; use model IDs enabled for your accounts.
 
-Update the upstream model identifiers to models enabled for your accounts. The aliases are examples, not a guarantee that a particular model is available in every region or account.
+## Security
 
-LiteLLM is internal-only. Future WebQA integration should use its internal URL `http://litellm:4000/v1` and a dedicated virtual key rather than exposing the LiteLLM admin key to browser clients.
+- Never commit `.env`, API keys, test credentials, or Syngrisi API keys.
+- Do not publish Playwright MCP, LiteLLM, or MongoDB ports.
+- Restrict browser egress to approved test targets in production; the Docker bridge is not an SSRF firewall.
+- Keep MongoDB on its internal network and do not attach untrusted services to it.
+- Keep visual baseline auto-accept disabled in CI until a human approval policy is defined.
 
-## Optional local model
+## Roadmap
 
-```bash
-docker compose --profile local up -d ollama
-docker compose exec ollama ollama pull llama3.2
-```
-
-The local alias is intended for experimentation. For production, size the host and model to the required context and vision capabilities.
-
-## Project status
-
-See [ROADMAP.md](ROADMAP.md) for implementation milestones and [docs/architecture.md](docs/architecture.md) for the service boundaries.
-
-## Security notes
-
-- Never commit `.env`, API keys, passwords, or test credentials.
-- Do not publish Playwright MCP or LiteLLM ports.
-- Restrict browser egress to approved test targets in production; browser automation can be abused to reach internal services if network egress is unrestricted.
-- Use dedicated staging accounts and ephemeral browser sessions.
-- Review [docs/security.md](docs/security.md) before exposing the endpoint.
+See [ROADMAP.md](ROADMAP.md). WebQA Agent integration and the English unified dashboard are still pending.
 
 ## License
 
