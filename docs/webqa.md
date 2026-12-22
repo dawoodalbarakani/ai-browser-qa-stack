@@ -10,7 +10,7 @@ Instead, the backend image includes the WebQA agent runtime and uses WebQA's doc
 
 ## Enable
 
-1. Set the required values in `.env`: `WEBQA_DOMAIN`, `DASHBOARD_DOMAIN`, `OPS_USER`, `OPS_PASSWORD_HASH`, `WEBQA_DB_PASSWORD`, `LITELLM_MASTER_KEY`, and provider keys.
+1. Set the required values in `.env`: `WEBQA_DOMAIN`, `WEBQA_MCP_DOMAIN`, `DASHBOARD_DOMAIN`, `OPS_USER`, `OPS_PASSWORD_HASH`, `WEBQA_DB_PASSWORD`, `LITELLM_MASTER_KEY`, and provider keys.
 2. Start LiteLLM before generating its restricted WebQA key:
 
 ```bash

@@ -21,6 +21,7 @@ Self-hosted platform for AI-assisted browser testing, remote Playwright MCP, mul
 MCP client --> Caddy --> Playwright MCP --> browser egress
                   |
                   +--> English operator dashboard
+                  +--> WebQA MCP (optional, Streamable HTTP)
                   +--> WebQA frontend --> WebQA backend --> PostgreSQL + Redis
                   |                           |
                   |                           +--> LiteLLM --> AI providers
