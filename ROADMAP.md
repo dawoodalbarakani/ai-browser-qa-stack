@@ -17,7 +17,7 @@
 - [x] Add HTTPS reverse proxy route for Syngrisi.
 - [x] Document Playwright SDK integration and baseline review workflow.
 - [ ] Pin and validate a specific Syngrisi npm release on a Docker host.
-- [ ] Add backup/restore automation and visual smoke tests.
+- [x] Add backup/restore scripts for PostgreSQL, MongoDB, and persistent artifacts.\n- [ ] Add restore drills and visual smoke tests.
 
 ## Phase 3 — AI orchestration and operator console
 
@@ -36,6 +36,6 @@
 - [ ] Replace Basic Auth bootstrap with OAuth/OIDC and per-client identities.
 - [ ] Add browser egress allowlisting and SSRF controls.
 - [ ] Move WebQA execution to isolated Kubernetes Jobs or dedicated sandbox workers for multi-tenant deployments.
-- [ ] Add backup/restore automation and retention policies.
+- [x] Add backup/restore automation and local retention policies.\n- [ ] Add encrypted off-host backup automation and restore drills.
 - [ ] Add monitoring, alerting, and security scanning.
 - [ ] Add end-to-end smoke tests and documented upgrade procedures.
