@@ -84,6 +84,7 @@ services:
         condition: service_started
     networks:
       - webqa_data
+      - webqa_api_private
       - litellm_private
       - browser_egress
     cap_drop:
