@@ -26,7 +26,7 @@ for file in webqa-postgres.dump syngrisi-mongodb.archive.gz syngrisi-images.tar.
 done
 
 echo "Stopping application writers..."
-compose stop webqa-be webqa-mcp syngrisi
+compose stop webqa-be syngrisi
 echo "Restoring PostgreSQL..."
 compose exec -T webqa-db sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$BACKUP_DIR/webqa-postgres.dump"
 echo "Restoring MongoDB..."
