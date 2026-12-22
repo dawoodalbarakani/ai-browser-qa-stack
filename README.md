@@ -32,7 +32,7 @@ Playwright test runner --> Syngrisi Playwright SDK --> visual checks
 
 ## Quick start
 
-Requirements: Docker Engine, Docker Compose v2, DNS records for the five public hostnames, and inbound TCP 80/443 (UDP 443 optional).
+Requirements: Docker Engine and Docker Compose v2. For standalone deployment, configure DNS for the five public hostnames and allow inbound TCP 80/443 (UDP 443 optional). For Coolify, use Coolify's managed proxy and configure service domains there; do not publish host ports from this stack.
 
 ```bash
 git clone https://github.com/dawoodalbarakani/ai-browser-qa-stack.git
@@ -41,7 +41,8 @@ cp .env.example .env
 ```
 
 Configure `.env`:
-- Set `MCP_DOMAIN`, `SYNGRISI_DOMAIN`, `WEBQA_DOMAIN`, `DASHBOARD_DOMAIN`, and `WEBQA_MCP_DOMAIN`.
+- For standalone Caddy deployment, set `MCP_DOMAIN`, `SYNGRISI_DOMAIN`, `WEBQA_DOMAIN`, `DASHBOARD_DOMAIN`, and `WEBQA_MCP_DOMAIN`.
+- For Coolify deployment, leave the optional `caddy` service disabled (default) and configure Coolify service domains: `dashboard` → `https://browser.momken.com`, `webqa-fe` → your chosen WebQA hostname, `syngrisi` → your chosen visual-testing hostname, and optionally `playwright-mcp` / `webqa-mcp` → dedicated MCP hostnames. Keep Coolify's proxy as the only public ingress.
 - Set the MCP and operator Basic Auth users/password hashes.
 - Set `LITELLM_MASTER_KEY`, `SYNGRISI_SESSION_STORE_KEY`, and `WEBQA_DB_PASSWORD`.
 - Add provider API keys and generate a restricted `WEBQA_LLM_API_KEY` virtual key (see [docs/webqa.md](docs/webqa.md)).
@@ -54,7 +55,7 @@ docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_MCP_PASSWOR
 docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_OPERATOR_PASSWORD'
 ```
 
-Validate and launch the complete stack:
+Validate and launch the complete stack directly with Docker Compose:
 
 ```bash
 docker compose -f compose.yaml -f compose.webqa.yaml config --quiet
@@ -62,6 +63,8 @@ docker compose -f compose.yaml -f compose.webqa.yaml build
 docker compose -f compose.yaml -f compose.webqa.yaml up -d
 docker compose -f compose.yaml -f compose.webqa.yaml ps
 ```
+
+For Coolify, create a Docker Compose application from this repository, set the Compose file to `compose.yaml` and add `compose.webqa.yaml` as the additional Compose file if your Coolify version supports multiple Compose files. Otherwise use the core stack first and add the WebQA overlay as a separate Coolify service/application. The Caddy service is disabled unless the `standalone` profile is enabled, so Coolify's proxy owns ports 80/443.
 
 Endpoints:
 - English operator dashboard: `https://<DASHBOARD_DOMAIN>`
