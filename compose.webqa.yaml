@@ -1,0 +1,130 @@
+services:
+  caddy:
+    depends_on:
+      - webqa-fe
+      - dashboard
+    environment:
+      WEBQA_DOMAIN: ${WEBQA_DOMAIN:?Set WEBQA_DOMAIN in .env}
+      DASHBOARD_DOMAIN: ${DASHBOARD_DOMAIN:?Set DASHBOARD_DOMAIN in .env}
+      OPS_USER: ${OPS_USER:?Set OPS_USER in .env}
+      OPS_PASSWORD_HASH: ${OPS_PASSWORD_HASH:?Set OPS_PASSWORD_HASH in .env}
+
+  webqa-db:
+    image: ${WEBQA_POSTGRES_IMAGE:-postgres:15-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: webqa
+      POSTGRES_PASSWORD: ${WEBQA_DB_PASSWORD:?Set WEBQA_DB_PASSWORD in .env}
+      POSTGRES_DB: webqa
+    volumes:
+      - webqa_postgres:/var/lib/postgresql/data
+    networks:
+      - webqa_data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U webqa -d webqa"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  webqa-redis:
+    image: ${WEBQA_REDIS_IMAGE:-redis:7-alpine}
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - webqa_redis:/data
+    networks:
+      - webqa_data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  webqa-be:
+    build:
+      context: ./webqa
+      dockerfile: Dockerfile
+      args:
+        WEBQA_COMMIT: ${WEBQA_COMMIT:-aa156d4ab8b2a4658b13eb33073c686be843d3e4}
+    image: ai-browser-qa-webqa-backend:${WEBQA_IMAGE_TAG:-pinned}
+    restart: unless-stopped
+    init: true
+    environment:
+      DATABASE_URL: postgresql+asyncpg://webqa:${WEBQA_DB_PASSWORD}@webqa-db:5432/webqa
+      REDIS_URL: redis://webqa-redis:6379/0
+      EXECUTION_MODE: local
+      BACKEND_CALLBACK_URL: http://webqa-be:8000
+      SHARED_STORAGE_PATH: /shared
+      LLM_API: openai
+      LLM_API_KEY: ${WEBQA_LLM_API_KEY:?Generate a dedicated LiteLLM virtual key}
+      LLM_BASE_URL: http://litellm:4000/v1
+      LLM_AVAILABLE_MODELS: ${WEBQA_LLM_AVAILABLE_MODELS:-qa-openai,qa-anthropic,qa-gemini}
+      LLM_DEFAULT_MODEL: ${WEBQA_LLM_DEFAULT_MODEL:-qa-openai}
+      LLM_GEN_MODELS: ${WEBQA_LLM_GEN_MODELS:-qa-openai,qa-anthropic,qa-gemini}
+      LLM_GEN_DEFAULT_MODEL: ${WEBQA_LLM_GEN_DEFAULT_MODEL:-qa-openai}
+      JOB_TIMEOUT_SECONDS: ${WEBQA_JOB_TIMEOUT_SECONDS:-3600}
+      MAX_CONCURRENT_JOBS: ${WEBQA_MAX_CONCURRENT_JOBS:-2}
+      DEFAULT_WORKERS: ${WEBQA_DEFAULT_WORKERS:-1}
+      MAX_WORKERS: ${WEBQA_MAX_WORKERS:-2}
+      WEBQA_CASE_TIMEOUT: ${WEBQA_CASE_TIMEOUT:-1800}
+    volumes:
+      - webqa_shared:/shared
+    depends_on:
+      webqa-db:
+        condition: service_healthy
+      webqa-redis:
+        condition: service_healthy
+      litellm:
+        condition: service_started
+    networks:
+      - edge
+      - webqa_data
+      - model_egress
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 512
+    mem_limit: 6g
+    cpus: 3
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+
+  webqa-fe:
+    build:
+      context: https://github.com/MigoXLab/webqa-agent.git#${WEBQA_COMMIT:-aa156d4ab8b2a4658b13eb33073c686be843d3e4}
+      dockerfile: frontend/Dockerfile
+    image: ai-browser-qa-webqa-frontend:${WEBQA_IMAGE_TAG:-pinned}
+    restart: unless-stopped
+    depends_on:
+      - webqa-be
+    networks:
+      - edge
+      - webqa_data
+    security_opt:
+      - no-new-privileges:true
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    image: ai-browser-qa-dashboard:${DASHBOARD_IMAGE_TAG:-local}
+    restart: unless-stopped
+    networks:
+      - edge
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  webqa_data:
+    driver: bridge
+    internal: true
+
+volumes:
+  webqa_postgres:
+  webqa_redis:
+  webqa_shared:

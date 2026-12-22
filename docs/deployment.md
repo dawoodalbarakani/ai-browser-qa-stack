@@ -3,9 +3,9 @@
 ## Requirements
 
 - Linux host with Docker Engine and Docker Compose v2.
-- DNS A/AAAA records for `MCP_DOMAIN` and `SYNGRISI_DOMAIN` pointing to the host.
+- DNS A/AAAA records for `MCP_DOMAIN`, `SYNGRISI_DOMAIN`, `WEBQA_DOMAIN`, and `DASHBOARD_DOMAIN` pointing to this host.
 - Inbound TCP 80/443 and UDP 443 if HTTP/3 is desired.
-- Outbound HTTPS access for model providers, npm registry during Syngrisi build, and browser test targets.
+- Outbound HTTPS access for model providers, npm registry during Syngrisi build, GitHub during WebQA build, and browser test targets.
 
 ## Bootstrap
 
@@ -13,30 +13,37 @@
 cp .env.example .env
 ```
 
-Configure hostnames, ACME email, credentials, provider keys, and tested image tags. Generate the MCP password hash:
+Configure all four domains, ACME email, credentials, provider keys, and tested image tags. Generate independent Caddy password hashes for MCP and operator access:
 
 ```bash
 docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_LONG_PASSWORD'
 ```
 
-Set `MCP_PASSWORD_HASH` to the resulting hash. Generate independent long random values for `LITELLM_MASTER_KEY` and `SYNGRISI_SESSION_STORE_KEY`.
+Generate independent long random values for `LITELLM_MASTER_KEY`, `SYNGRISI_SESSION_STORE_KEY`, and `WEBQA_DB_PASSWORD`. For WebQA, also create a dedicated LiteLLM virtual key as described in [webqa.md](webqa.md).
 
-Validate and start:
+## Start the core stack
 
 ```bash
 docker compose config --quiet
 docker compose build syngrisi
 docker compose up -d
-docker compose ps
-docker compose logs -f caddy playwright-mcp litellm syngrisi syngrisi-db
+```
+
+## Start the full platform including WebQA and English dashboard
+
+```bash
+docker compose -f compose.yaml -f compose.webqa.yaml config --quiet
+docker compose -f compose.yaml -f compose.webqa.yaml build
+docker compose -f compose.yaml -f compose.webqa.yaml up -d
+docker compose -f compose.yaml -f compose.webqa.yaml ps
 ```
 
 ## Endpoints
 
-- Remote MCP: `https://<MCP_DOMAIN>/mcp`
+- English operator dashboard: `https://<DASHBOARD_DOMAIN>`
+- WebQA Agent: `https://<WEBQA_DOMAIN>`
 - Syngrisi visual testing UI: `https://<SYNGRISI_DOMAIN>`
-
-Complete Syngrisi's first-run setup, create a project, and generate a project API key. Follow [Syngrisi integration](syngrisi.md) to configure Playwright SDK tests.
+- Remote MCP: `https://<MCP_DOMAIN>/mcp`
 
 ## Optional Ollama
 
@@ -47,23 +54,26 @@ docker compose exec ollama ollama pull llama3.2
 
 ## Operations
 
+Use the same Compose file list for all operations after enabling WebQA:
+
 ```bash
-docker compose ps
-docker compose logs --tail=200 caddy playwright-mcp litellm syngrisi syngrisi-db
-docker compose restart
-docker compose down
+docker compose -f compose.yaml -f compose.webqa.yaml ps
+docker compose -f compose.yaml -f compose.webqa.yaml logs --tail=200
+docker compose -f compose.yaml -f compose.webqa.yaml restart
+docker compose -f compose.yaml -f compose.webqa.yaml down
 ```
 
 Do not use `docker compose down -v` unless intentionally deleting all persistent data.
 
 ## Backups
 
-Back up MongoDB and the `syngrisi_images` and `syngrisi_backups` volumes together. Test restores before production use.
+Back up MongoDB, PostgreSQL, and the `syngrisi_images`, `syngrisi_backups`, and `webqa_shared` volumes together. Back up Redis only if its persistence is required by your operational policy. Test restores before production use.
 
 ## Troubleshooting
 
-- TLS fails: verify both DNS records and inbound ports 80/443; inspect Caddy logs.
-- MCP returns 401: check Basic Auth credentials and regenerate the Caddy hash.
-- Syngrisi is unavailable: inspect application logs and confirm its MongoDB healthcheck is passing.
-- Visual checks fail to upload: verify the SDK URL, project API key, and that the runner can reach Syngrisi.
-- Provider calls fail: inspect LiteLLM logs and confirm the provider key and model ID.
+- TLS fails: verify all DNS records and inbound ports 80/443; inspect Caddy logs.
+- MCP returns 401: check MCP Basic Auth credentials and regenerate the Caddy hash.
+- Syngrisi is unavailable: inspect application logs and confirm MongoDB health.
+- WebQA is unavailable: inspect backend logs and confirm PostgreSQL and Redis health.
+- WebQA model calls fail: check the virtual key, LiteLLM model aliases, and provider credentials.
+- Visual checks fail to upload: verify the SDK URL, Syngrisi project API key, and runner connectivity.

@@ -1,35 +1,36 @@
 # AI Browser QA Stack
 
-Self-hosted platform foundation for AI-assisted browser testing, remote Playwright MCP, multi-provider model routing, and visual regression.
+Self-hosted platform for AI-assisted browser testing, remote Playwright MCP, multi-provider model routing, visual regression, and an English operator console.
 
-**Status:** early alpha. The Compose stack now includes Caddy, remote Playwright MCP, LiteLLM, and Syngrisi with MongoDB-backed visual artifact storage. WebQA Agent orchestration and the English unified dashboard remain planned integration work; this is not yet a fully unified turnkey QA product.
+**Status:** early alpha. The repository integrates Caddy, Playwright MCP, LiteLLM, Syngrisi, and an optional WebQA Agent deployment. The English dashboard is an operator control center; the upstream WebQA application itself may still contain Chinese-language UI labels.
 
 ## Features
 
 - Remote Playwright MCP over HTTPS with gateway Basic Auth.
-- LiteLLM model routing for OpenAI, Anthropic, Gemini, and optional Ollama.
+- LiteLLM routing for OpenAI, Anthropic, Gemini, and optional Ollama.
 - Syngrisi visual regression UI, baselines, diffs, and Playwright SDK integration.
+- Optional WebQA Agent test orchestration, PostgreSQL, and Redis.
+- English operator dashboard with live health checks and service links.
 - Docker Compose deployment with private database networks and persistent volumes.
-- English operator documentation.
+- No host Docker socket mounted into the application containers.
 
 ## Architecture
 
 ```text
-MCP client --HTTPS--> Caddy --auth--> Playwright MCP --browser egress--> target sites
-                          |
-                          +--HTTPS--> Syngrisi UI --> MongoDB (private)
-                                         ^
-                                         |
-                                Playwright SDK tests
+MCP client --> Caddy --> Playwright MCP --> browser egress
+                  |
+                  +--> English operator dashboard
+                  +--> WebQA frontend --> WebQA backend --> PostgreSQL + Redis
+                  |                           |
+                  |                           +--> LiteLLM --> AI providers
+                  +--> Syngrisi --> MongoDB + visual artifact volumes
 
-Future WebQA orchestration --> LiteLLM --> model providers
+Playwright test runner --> Syngrisi Playwright SDK --> visual checks
 ```
-
-Only Caddy publishes host ports. Playwright MCP, LiteLLM, and MongoDB are not published directly.
 
 ## Quick start
 
-Requirements: Docker Engine, Docker Compose v2, DNS records for both public hostnames, and inbound TCP 80/443 (UDP 443 optional).
+Requirements: Docker Engine, Docker Compose v2, DNS records for the four public hostnames, and inbound TCP 80/443 (UDP 443 optional).
 
 ```bash
 git clone https://github.com/dawoodalbarakani/ai-browser-qa-stack.git
@@ -37,51 +38,52 @@ cd ai-browser-qa-stack
 cp .env.example .env
 ```
 
-Edit `.env`:
-- Set `MCP_DOMAIN` and `SYNGRISI_DOMAIN` to DNS names pointing to this host.
-- Set `ACME_EMAIL` and `MCP_USER`.
-- Set `MCP_PASSWORD_HASH` and a unique `LITELLM_MASTER_KEY`.
-- Set a long random `SYNGRISI_SESSION_STORE_KEY`.
-- Add provider API keys as required.
-- Pin all images and the Syngrisi npm version to tested releases before production.
+Configure `.env`:
+- Set `MCP_DOMAIN`, `SYNGRISI_DOMAIN`, `WEBQA_DOMAIN`, and `DASHBOARD_DOMAIN`.
+- Set the MCP and operator Basic Auth users/password hashes.
+- Set `LITELLM_MASTER_KEY`, `SYNGRISI_SESSION_STORE_KEY`, and `WEBQA_DB_PASSWORD`.
+- Add provider API keys and generate a restricted `WEBQA_LLM_API_KEY` virtual key (see [docs/webqa.md](docs/webqa.md)).
+- Pin container image tags/digests and `WEBQA_COMMIT` to reviewed versions before production.
 
-Generate the MCP password hash:
+Generate Caddy password hashes:
 
 ```bash
-docker run --rm caddy:2-alpine caddy hash-password --plaintext 'REPLACE_WITH_A_LONG_PASSWORD'
+docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_LONG_PASSWORD'
 ```
 
-Validate and launch:
+Validate and launch the complete stack:
 
 ```bash
-docker compose config --quiet
-docker compose build syngrisi
-docker compose up -d
-docker compose ps
-docker compose logs -f caddy playwright-mcp litellm syngrisi syngrisi-db
+docker compose -f compose.yaml -f compose.webqa.yaml config --quiet
+docker compose -f compose.yaml -f compose.webqa.yaml build
+docker compose -f compose.yaml -f compose.webqa.yaml up -d
+docker compose -f compose.yaml -f compose.webqa.yaml ps
 ```
 
 Endpoints:
+- English operator dashboard: `https://<DASHBOARD_DOMAIN>`
+- WebQA Agent: `https://<WEBQA_DOMAIN>`
+- Syngrisi visual testing: `https://<SYNGRISI_DOMAIN>`
 - Remote MCP: `https://<MCP_DOMAIN>/mcp`
-- Syngrisi UI: `https://<SYNGRISI_DOMAIN>`
 
-See [docs/deployment.md](docs/deployment.md), [docs/syngrisi.md](docs/syngrisi.md), [docs/architecture.md](docs/architecture.md), and [docs/security.md](docs/security.md).
+Read [deployment](docs/deployment.md), [WebQA integration](docs/webqa.md), [Syngrisi integration](docs/syngrisi.md), [architecture](docs/architecture.md), and [security](docs/security.md).
 
 ## Model routing
 
-LiteLLM exposes the aliases in [litellm/config.yaml](litellm/config.yaml): `qa-openai`, `qa-anthropic`, `qa-gemini`, and optional `qa-ollama`. The identifiers are examples; use model IDs enabled for your accounts.
+LiteLLM exposes the aliases in [litellm/config.yaml](litellm/config.yaml): `qa-openai`, `qa-anthropic`, `qa-gemini`, and optional `qa-ollama`. WebQA uses an OpenAI-compatible base URL and a dedicated LiteLLM virtual key.
 
 ## Security
 
 - Never commit `.env`, API keys, test credentials, or Syngrisi API keys.
-- Do not publish Playwright MCP, LiteLLM, or MongoDB ports.
-- Restrict browser egress to approved test targets in production; the Docker bridge is not an SSRF firewall.
+- Do not publish Playwright MCP, LiteLLM, PostgreSQL, Redis, or MongoDB ports.
+- The WebQA backend does not receive the host Docker socket. Its local subprocess mode is intended for trusted operators only, not hostile multi-tenant workloads.
+- Restrict browser egress to approved test targets; Docker bridge networks are not SSRF firewalls.
 - Keep MongoDB on its internal network and do not attach untrusted services to it.
-- Keep visual baseline auto-accept disabled in CI until a human approval policy is defined.
+- Keep visual baseline auto-accept disabled until a human approval policy is defined.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md). WebQA Agent integration and the English unified dashboard are still pending.
+See [ROADMAP.md](ROADMAP.md).
 
 ## License
 

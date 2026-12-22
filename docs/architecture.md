@@ -1,25 +1,35 @@
 # Architecture
 
-## Current services
+## Services
 
 | Service | Responsibility | Public exposure |
 |---|---|---|
-| Caddy | TLS termination, MCP Basic Auth, reverse proxy | TCP 80/443, UDP 443 |
-| Playwright MCP | Remote browser navigation and interaction | None; Caddy only |
-| LiteLLM | OpenAI-compatible multi-provider model API | None |
-| Syngrisi | Visual regression UI, baselines, diffs and review | None; Caddy only |
-| MongoDB | Syngrisi persistence | None; internal network only |
-| Ollama | Optional local model profile | None |
+| Caddy | TLS termination, gateway authentication, reverse proxy | TCP 80/443, UDP 443 |
+| English dashboard | Operator links and live service checks | Caddy only |
+| Playwright MCP | Remote browser navigation and interaction | Caddy only |
+| LiteLLM | OpenAI-compatible multi-provider model API | Internal only |
+| WebQA backend | AI test orchestration and job management | Caddy via frontend |
+| WebQA frontend | Test cases, schedules, execution history, API keys | Caddy only |
+| WebQA PostgreSQL | WebQA persistence | Internal only |
+| WebQA Redis | Progress cache and queue-related state | Internal only |
+| Syngrisi | Visual regression UI, baselines, diffs and review | Caddy only |
+| MongoDB | Syngrisi persistence | Internal only |
+| Ollama | Optional local model profile | Internal only |
 
 ## Networks
 
-- `edge`: Caddy and Syngrisi reverse-proxy connectivity.
+- `edge`: Caddy, dashboard, and frontends.
 - `mcp_private`: internal network shared by Caddy and Playwright MCP.
 - `browser_egress`: outbound network for browser navigation.
-- `model_egress`: outbound network for LiteLLM and optional Ollama.
+- `model_egress`: outbound network for LiteLLM and WebQA model calls.
 - `syngrisi_data`: internal-only network for Syngrisi and MongoDB.
+- `webqa_data`: internal-only network for WebQA backend, PostgreSQL, and Redis.
 
 The browser egress network is not an SSRF firewall. Production deployments should add an egress proxy/firewall and allowlist approved test hosts. Deny cloud metadata addresses and private/internal ranges unless explicitly required.
+
+## WebQA execution boundary
+
+The upstream Docker Compose setup mounts the Docker socket into the backend. This project intentionally avoids that host-level privilege. WebQA runs its agent as a local subprocess in the restricted backend container, with capability dropping and resource limits. This is suitable only for trusted operators on a single host; it is not a hardened multi-tenant sandbox.
 
 ## Persistent data
 
@@ -27,12 +37,11 @@ The browser egress network is not an SSRF firewall. Production deployments shoul
 - `syngrisi_images`: visual screenshots, baselines and diffs.
 - `syngrisi_backups`: Syngrisi backup files.
 - `syngrisi_mongodb`: MongoDB database.
+- `webqa_postgres`: WebQA database.
+- `webqa_redis`: Redis append-only data.
+- `webqa_shared`: WebQA reports and execution artifacts.
 - `ollama_data`: optional local model data.
 
-## Planned integrations
+## Model routing
 
-1. WebQA Agent: AI test orchestration, execution workers, test history, and API integration. Its upstream Compose stack currently mounts the Docker socket into the backend to create per-job agent containers; this requires a deliberate isolation and authorization design before integration.
-2. Route WebQA model calls through LiteLLM with a dedicated virtual key.
-3. English unified dashboard: localize the orchestration UI or build an English control plane. Do not assume the selected upstream release has an English locale.
-
-These are not yet part of the running Compose stack.
+WebQA calls LiteLLM through its OpenAI-compatible endpoint and uses restricted virtual keys. Provider credentials remain in LiteLLM; WebQA receives only a virtual key scoped to the configured model aliases.

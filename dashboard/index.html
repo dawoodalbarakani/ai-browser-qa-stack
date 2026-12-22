@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AI Browser QA · Control Center</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">QA</span>
+        <span><strong>AI Browser QA</strong><small>CONTROL CENTER</small></span>
+      </a>
+      <span class="environment"><i></i> SELF-HOSTED</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">QUALITY ENGINEERING PLATFORM</p>
+      <h1>One place to <span>see the whole picture.</span></h1>
+      <p class="lede">Operate AI-powered browser testing, visual regression, and model routing from a single control center.</p>
+    </section>
+
+    <section class="section-heading">
+      <div><p class="eyebrow">PLATFORM STATUS</p><h2>Services</h2></div>
+      <button id="refresh" class="refresh" type="button">↻ <span>Refresh</span></button>
+    </section>
+
+    <section class="services">
+      <article class="service-card">
+        <div class="card-top"><span class="service-icon">◎</span><span class="status checking" data-status="webqa">Checking</span></div>
+        <h3>WebQA Agent</h3><p>AI test planning, execution, reports, and scheduled runs.</p>
+        <a href="/webqa" class="card-link">Open test management <span>↗</span></a>
+      </article>
+      <article class="service-card">
+        <div class="card-top"><span class="service-icon">▧</span><span class="status checking" data-status="syngrisi">Checking</span></div>
+        <h3>Syngrisi</h3><p>Visual baselines, pixel diffs, and review of UI changes.</p>
+        <a href="/visual" class="card-link">Open visual testing <span>↗</span></a>
+      </article>
+      <article class="service-card">
+        <div class="card-top"><span class="service-icon">✳</span><span class="status checking" data-status="litellm">Checking</span></div>
+        <h3>LiteLLM Gateway</h3><p>One OpenAI-compatible endpoint for multiple AI providers.</p>
+        <a href="/models" class="card-link">Model gateway <span>↗</span></a>
+      </article>
+      <article class="service-card">
+        <div class="card-top"><span class="service-icon">⌘</span><span class="status configured">Configured</span></div>
+        <h3>Remote Playwright MCP</h3><p>Browser automation tools exposed through the authenticated MCP gateway.</p>
+        <a href="/mcp" class="card-link">Open MCP endpoint <span>↗</span></a>
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel">
+        <p class="eyebrow">QUICK ACCESS</p><h2>Operator links</h2>
+        <a href="/webqa">WebQA Agent dashboard <span>↗</span></a>
+        <a href="/visual">Syngrisi visual review <span>↗</span></a>
+        <a href="/models">LiteLLM API documentation <span>↗</span></a>
+        <a href="https://github.com/dawoodalbarakani/ai-browser-qa-stack" target="_blank" rel="noreferrer">Project repository <span>↗</span></a>
+      </article>
+      <article class="panel note">
+        <p class="eyebrow">DEPLOYMENT NOTE</p><h2>Execution isolation</h2>
+        <p>WebQA runs in local subprocess mode inside its own restricted container. The Docker socket is not mounted. Treat this single-host setup as a trusted-team deployment and restrict access to the operator endpoints.</p>
+      </article>
+    </section>
+
+    <footer><span>AI Browser QA Stack</span><span>English operator console · Early alpha</span></footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

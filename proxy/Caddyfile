@@ -19,3 +19,51 @@
   encode zstd gzip
   reverse_proxy syngrisi:3000
 }
+
+{$WEBQA_DOMAIN} {
+  encode zstd gzip
+  basic_auth {
+    {$OPS_USER} {$OPS_PASSWORD_HASH}
+  }
+  reverse_proxy webqa-fe:80
+}
+
+{$DASHBOARD_DOMAIN} {
+  encode zstd gzip
+  basic_auth {
+    {$OPS_USER} {$OPS_PASSWORD_HASH}
+  }
+
+  handle /health/webqa {
+    rewrite * /health
+    reverse_proxy webqa-be:8000
+  }
+
+  handle /health/syngrisi {
+    rewrite * /
+    reverse_proxy syngrisi:3000
+  }
+
+  handle /health/litellm {
+    rewrite * /health/liveliness
+    reverse_proxy litellm:4000
+  }
+
+  handle /webqa {
+    redir https://{$WEBQA_DOMAIN}/ permanent
+  }
+
+  handle /visual {
+    redir https://{$SYNGRISI_DOMAIN}/ permanent
+  }
+
+  handle /mcp {
+    redir https://{$MCP_DOMAIN}/mcp permanent
+  }
+
+  handle /models {
+    redir https://{$DASHBOARD_DOMAIN}/ permanent
+  }
+
+  reverse_proxy dashboard:80
+}
