@@ -20,6 +20,7 @@ services:
       POSTGRES_DB: webqa
     volumes:
       - webqa_postgres:/var/lib/postgresql/data
+      - ./webqa/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       - webqa_data
     healthcheck:
