@@ -20,7 +20,7 @@ docker compose up -d litellm
 3. Generate a WebQA-specific LiteLLM virtual key from inside the Compose network (no LiteLLM port is published on the host):
 
 ```bash
-docker compose run --rm --no-deps --entrypoint python litellm -c 'import json,os,urllib.request; body=json.dumps({"models":["qa-openai","qa-anthropic","qa-gemini"],"metadata":{"purpose":"webqa-agent"}}).encode(); req=urllib.request.Request("http://litellm:4000/key/generate",data=body,headers={"Authorization":"Bearer "+os.environ["LITELLM_MASTER_KEY"],"Content-Type":"application/json"}); print(json.load(urllib.request.urlopen(req))["key"])'
+docker compose exec litellm python -c 'import json,os,urllib.request; body=json.dumps({"models":["qa-openai","qa-anthropic","qa-gemini"],"metadata":{"purpose":"webqa-agent"}}).encode(); req=urllib.request.Request("http://127.0.0.1:4000/key/generate",data=body,headers={"Authorization":"Bearer "+os.environ["LITELLM_MASTER_KEY"],"Content-Type":"application/json"}); print(json.load(urllib.request.urlopen(req))["key"])'
 ```
 
 Store the returned key as `WEBQA_LLM_API_KEY`; never use the LiteLLM master key as the WebQA application key. If you configured only one provider, also narrow `WEBQA_LLM_AVAILABLE_MODELS` and `WEBQA_LLM_GEN_MODELS` to the aliases you actually enabled, and set the default model accordingly.
