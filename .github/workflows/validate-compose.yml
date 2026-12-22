@@ -8,11 +8,15 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: compose-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   compose-config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Validate core Compose configuration
         run: |
           cp .env.example .env
