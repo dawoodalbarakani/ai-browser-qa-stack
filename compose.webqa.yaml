@@ -8,6 +8,8 @@ services:
       DASHBOARD_DOMAIN: ${DASHBOARD_DOMAIN:?Set DASHBOARD_DOMAIN in .env}
       OPS_USER: ${OPS_USER:?Set OPS_USER in .env}
       OPS_PASSWORD_HASH: ${OPS_PASSWORD_HASH:?Set OPS_PASSWORD_HASH in .env}
+    networks:
+      - webqa_mcp_private
 
   webqa-db:
     image: ${WEBQA_POSTGRES_IMAGE:-postgres:15-alpine}
@@ -134,8 +136,8 @@ services:
       webqa-be:
         condition: service_healthy
     networks:
-      - edge
       - webqa_data
+      - webqa_mcp_private
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -166,6 +168,9 @@ services:
 
 networks:
   webqa_data:
+    driver: bridge
+    internal: true
+  webqa_mcp_private:
     driver: bridge
     internal: true
 
