@@ -60,3 +60,18 @@ jobs:
       - name: Smoke-test WebQA MCP module
         run: |
           docker run --rm --entrypoint python ai-browser-qa-webqa-backend:pinned -c "from webqa_agent.mcp_server.server import mcp; assert mcp is not None"
+      - name: Validate WebQA PostgreSQL bootstrap schema
+        run: |
+          docker run -d --name webqa-db-ci \
+            -e POSTGRES_USER=webqa \
+            -e POSTGRES_PASSWORD=ci-test-password \
+            -e POSTGRES_DB=webqa \
+            -v "$PWD/webqa/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" \
+            postgres:15-alpine
+          trap 'docker rm -f webqa-db-ci >/dev/null 2>&1 || true' EXIT
+          for attempt in {1..30}; do
+            if docker exec webqa-db-ci pg_isready -U webqa -d webqa >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          table_count=$(docker exec webqa-db-ci psql -U webqa -d webqa -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('businesses','environments','test_cases','executions','scheduled_tasks','api_keys','alembic_version')")
+          test "$table_count" = "7"

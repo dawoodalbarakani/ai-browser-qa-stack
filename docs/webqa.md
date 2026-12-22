@@ -42,7 +42,7 @@ docker compose -f compose.yaml -f compose.webqa.yaml up -d
 docker compose -f compose.yaml -f compose.webqa.yaml ps
 ```
 
-The backend build downloads WebQA Agent at the pinned `WEBQA_COMMIT`, installs backend and agent dependencies sequentially (the upstream dependency sets have different Pydantic minimums), installs Chromium and Nuclei, and installs the optional Chrome DevTools MCP package. The frontend is built from the same pinned upstream commit.
+The backend build downloads WebQA Agent at the pinned `WEBQA_COMMIT`, installs backend and agent dependencies sequentially (the upstream dependency sets have different Pydantic minimums), installs Chromium and Nuclei, and installs the optional Chrome DevTools MCP package. The frontend is built from the same pinned upstream commit. PostgreSQL initializes from the pinned upstream `webqa/init.sql` schema on first volume creation; existing volumes are not reinitialized.
 
 ## Remote WebQA MCP
 
