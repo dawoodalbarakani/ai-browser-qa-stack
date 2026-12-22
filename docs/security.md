@@ -22,7 +22,7 @@
 - WebQA local execution mode runs agent subprocesses inside the backend container. The container drops Linux capabilities, uses Microsoft's Playwright seccomp profile with unprivileged user-namespace support, and has CPU, memory, process, and temporary-storage limits.
 - WebQA reaches the model gateway over the internal-only `litellm_private` network; browser traffic uses the separate `browser_egress` network. LiteLLM alone has provider egress through `model_egress`.
 - This is not a hostile-code sandbox. Only trusted operators should be allowed to submit jobs. For multi-tenant use, move execution to isolated Kubernetes Jobs or a dedicated sandbox worker pool.
-- Keep backend, PostgreSQL, and Redis ports unpublished.
+- Keep backend, PostgreSQL, and Redis ports unpublished. Only the WebQA backend joins the database network; the frontend, MCP service, and dashboard health proxy use a separate internal API network.
 - Restrict test targets and avoid production administrator credentials.
 
 ## Visual testing and database

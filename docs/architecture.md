@@ -25,7 +25,8 @@
 - `model_egress`: outbound network for LiteLLM and optional Ollama provider access.
 - `litellm_private`: internal-only network shared by LiteLLM, WebQA, and the dashboard health proxy.
 - `syngrisi_data`: internal-only network for Syngrisi and MongoDB.
-- `webqa_data`: internal-only network for WebQA backend, frontend, PostgreSQL, and Redis. The backend is deliberately not attached to the public-facing `edge` network.
+- `webqa_data`: internal-only network for the WebQA backend, PostgreSQL, and Redis.
+- `webqa_api_private`: internal-only application network shared by the WebQA backend, frontend, MCP service, and dashboard health proxy; frontends do not receive direct database-network access.
 
 The browser egress network is not an SSRF firewall. Production deployments should add an egress proxy/firewall and allowlist approved test hosts. Deny cloud metadata addresses and private/internal ranges unless explicitly required.
 
