@@ -14,6 +14,7 @@
 - Keep Playwright MCP on the internal `mcp_private` network.
 - Caddy applies Basic Auth to the MCP endpoint and to WebQA/operator pages. Use unique strong passwords and TLS.
 - Consider OAuth/OIDC and per-client authorization before multi-tenant use.
+- The English dashboard's Nginx health proxy is read-only, non-root, drops all Linux capabilities, and exposes only fixed health-check paths; it is attached to private service networks for those probes.
 
 ## WebQA execution
 
