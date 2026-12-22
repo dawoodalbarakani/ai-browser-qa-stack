@@ -4,23 +4,20 @@ The optional WebQA layer is defined in `compose.webqa.yaml`. It is built from a 
 
 ## Why this deployment mode
 
-The upstream Docker Compose deployment mounts `/var/run/docker.sock` into the WebQA backend so it can create agent containers on demand. Access to a Docker socket is effectively host-level administrative access. This project does **not** mount the host Docker socket.
+The upstream Docker Compose deployment mounts the Docker socket into the WebQA backend so it can create agent containers on demand. Access to a Docker socket is effectively host-level administrative access. This project does **not** mount the host Docker socket.
 
 Instead, the backend image includes the WebQA agent runtime and uses WebQA's documented `EXECUTION_MODE=local` subprocess mode. The backend container is isolated from the host, drops Linux capabilities, and has CPU, memory, and process limits. This is a single-host trusted-team mode, not a strong multi-tenant sandbox: an agent process shares the backend container's security boundary. Do not expose WebQA to untrusted users or arbitrary public jobs.
 
 ## Enable
 
 1. Set the required values in `.env`: `WEBQA_DOMAIN`, `DASHBOARD_DOMAIN`, `OPS_USER`, `OPS_PASSWORD_HASH`, `WEBQA_DB_PASSWORD`, `LITELLM_MASTER_KEY`, and provider keys.
-2. Generate the WebQA-specific LiteLLM virtual key using the admin key:
+2. Generate a WebQA-specific LiteLLM virtual key from inside the Compose network (no LiteLLM port is published on the host):
 
 ```bash
-curl -sS http://localhost:4000/key/generate \
-  -H "Authorization: Bearer $LITELLM_MASTER_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"models":["qa-openai","qa-anthropic","qa-gemini"],"metadata":{"purpose":"webqa-agent"}}'
+docker compose run --rm --no-deps --entrypoint python litellm -c 'import json,os,urllib.request; body=json.dumps({"models":["qa-openai","qa-anthropic","qa-gemini"],"metadata":{"purpose":"webqa-agent"}}).encode(); req=urllib.request.Request("http://litellm:4000/key/generate",data=body,headers={"Authorization":"Bearer "+os.environ["LITELLM_MASTER_KEY"],"Content-Type":"application/json"}); print(json.load(urllib.request.urlopen(req))["key"])'
 ```
 
-The LiteLLM service is internal-only. To run this command from the Compose network, use a temporary curl container attached to the project network, or temporarily publish the API only on localhost and remove that mapping after key creation. Store the returned `key` as `WEBQA_LLM_API_KEY`; never use the LiteLLM master key as the WebQA application key.
+The command runs a one-off container on LiteLLM's private network. Store the returned key as `WEBQA_LLM_API_KEY`; never use the LiteLLM master key as the WebQA application key.
 
 3. Generate the Caddy operator password hash:
 

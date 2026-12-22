@@ -61,9 +61,5 @@
     redir https://{$MCP_DOMAIN}/mcp permanent
   }
 
-  handle /models {
-    redir https://{$DASHBOARD_DOMAIN}/ permanent
-  }
-
   reverse_proxy dashboard:80
 }
