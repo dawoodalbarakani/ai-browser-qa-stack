@@ -18,7 +18,7 @@
 ## WebQA execution
 
 - Never mount the host Docker socket into WebQA or the browser.
-- WebQA local execution mode runs agent subprocesses inside the backend container. The container drops Linux capabilities and has CPU, memory, process, and temporary-storage limits.
+- WebQA local execution mode runs agent subprocesses inside the backend container. The container drops Linux capabilities, uses Microsoft's Playwright seccomp profile with unprivileged user-namespace support, and has CPU, memory, process, and temporary-storage limits.
 - This is not a hostile-code sandbox. Only trusted operators should be allowed to submit jobs. For multi-tenant use, move execution to isolated Kubernetes Jobs or a dedicated sandbox worker pool.
 - Keep backend, PostgreSQL, and Redis ports unpublished.
 - Restrict test targets and avoid production administrator credentials.
