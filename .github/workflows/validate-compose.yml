@@ -32,6 +32,7 @@ jobs:
             -e MCP_PASSWORD_HASH="$MCP_HASH" \
             -e SYNGRISI_DOMAIN=visual.example.test \
             -e WEBQA_DOMAIN=webqa.example.test \
+            -e WEBQA_MCP_DOMAIN=mcp-webqa.example.test \
             -e DASHBOARD_DOMAIN=qa.example.test \
             -e OPS_USER=ci \
             -e OPS_PASSWORD_HASH="$OPS_HASH" \
