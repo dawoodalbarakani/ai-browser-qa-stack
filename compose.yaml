@@ -2,6 +2,7 @@ name: ai-browser-qa-stack
 
 services:
   caddy:
+    profiles: ["standalone"]
     image: ${CADDY_IMAGE:?Set CADDY_IMAGE in .env}
     restart: unless-stopped
     depends_on:
