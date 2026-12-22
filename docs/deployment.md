@@ -16,7 +16,8 @@ cp .env.example .env
 Configure all five domains, ACME email, credentials, provider keys, and tested image tags. Generate independent Caddy password hashes for MCP and operator access:
 
 ```bash
-docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_LONG_PASSWORD'
+docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_MCP_PASSWORD'
+docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_OPERATOR_PASSWORD'
 ```
 
 Generate independent long random values for `LITELLM_MASTER_KEY`, `SYNGRISI_SESSION_STORE_KEY`, and `WEBQA_DB_PASSWORD`. For WebQA, also create a dedicated LiteLLM virtual key as described in [webqa.md](webqa.md).
