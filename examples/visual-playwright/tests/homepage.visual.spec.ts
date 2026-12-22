@@ -31,10 +31,8 @@ test('homepage visual baseline', async ({ page }) => {
 
   try {
     await page.goto(process.env.BASE_URL ?? 'https://example.com');
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page).toHaveTitle(/Example Domain/);
-
     await driver.waitForFonts();
+    await expect(page).toHaveTitle(/Example Domain/);
     await driver.check({
       checkName: 'Homepage',
       imageBuffer: await page.screenshot({ fullPage: true }),
