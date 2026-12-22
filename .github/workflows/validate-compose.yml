@@ -38,3 +38,7 @@ jobs:
             caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: Validate dashboard JavaScript syntax
         run: node --check dashboard/app.js
+      - name: Build application images
+        timeout-minutes: 45
+        run: |
+          docker compose -f compose.yaml -f compose.webqa.yaml build --pull syngrisi webqa-be webqa-fe dashboard
