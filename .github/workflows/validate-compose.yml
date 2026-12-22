@@ -24,6 +24,8 @@ jobs:
       - name: Validate full platform overlay
         run: |
           docker compose -f compose.yaml -f compose.webqa.yaml config --quiet
+      - name: Validate Coolify Compose include entrypoint
+        run: docker compose -f compose.coolify.yaml config --quiet
       - name: Validate Caddy configuration
         run: |
           MCP_HASH=$(docker run --rm caddy:2-alpine caddy hash-password --plaintext 'ci-mcp-password')
