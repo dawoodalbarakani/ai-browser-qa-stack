@@ -1,0 +1,16 @@
+{
+  email {$ACME_EMAIL:}
+}
+
+{$MCP_DOMAIN} {
+  encode zstd gzip
+
+  @mcp path /mcp /mcp/*
+  basic_auth @mcp {
+    {$MCP_USER} {$MCP_PASSWORD_HASH}
+  }
+
+  reverse_proxy @mcp playwright-mcp:8931
+
+  respond / "AI Browser QA Stack MCP gateway" 200
+}

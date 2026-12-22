@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "playwright-remote": {
+      "url": "https://mcp.example.com/mcp",
+      "headers": {
+        "Authorization": "Basic BASE64_OF_USERNAME_COLON_PASSWORD"
+      }
+    }
+  }
+}
