@@ -21,7 +21,8 @@
 - `edge`: Caddy, dashboard, and frontends.
 - `mcp_private`: internal network shared by Caddy and Playwright MCP.
 - `browser_egress`: outbound network for browser navigation.
-- `model_egress`: outbound network for LiteLLM and WebQA model calls.
+- `model_egress`: outbound network for LiteLLM and optional Ollama provider access.
+- `litellm_private`: internal-only network shared by LiteLLM, WebQA, and the dashboard health proxy.
 - `syngrisi_data`: internal-only network for Syngrisi and MongoDB.
 - `webqa_data`: internal-only network for WebQA backend, frontend, PostgreSQL, and Redis. The backend is deliberately not attached to the public-facing `edge` network.
 

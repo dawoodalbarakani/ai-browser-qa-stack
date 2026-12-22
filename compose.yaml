@@ -71,6 +71,7 @@ services:
       - ./litellm/config.yaml:/app/config.yaml:ro
     networks:
       - model_egress
+      - litellm_private
     security_opt:
       - no-new-privileges:true
 
@@ -152,6 +153,9 @@ networks:
   model_egress:
     driver: bridge
   syngrisi_data:
+    driver: bridge
+    internal: true
+  litellm_private:
     driver: bridge
     internal: true
 

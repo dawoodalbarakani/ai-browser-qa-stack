@@ -82,7 +82,8 @@ services:
         condition: service_started
     networks:
       - webqa_data
-      - model_egress
+      - litellm_private
+      - browser_egress
     cap_drop:
       - ALL
     security_opt:
@@ -124,7 +125,7 @@ services:
     networks:
       - edge
       - webqa_data
-      - model_egress
+      - litellm_private
     user: "101:101"
     read_only: true
     cap_drop:
