@@ -20,5 +20,21 @@ jobs:
       - name: Validate full platform overlay
         run: |
           docker compose -f compose.yaml -f compose.webqa.yaml config --quiet
+      - name: Validate Caddy configuration
+        run: |
+          MCP_HASH=$(docker run --rm caddy:2-alpine caddy hash-password --plaintext 'ci-mcp-password')
+          OPS_HASH=$(docker run --rm caddy:2-alpine caddy hash-password --plaintext 'ci-ops-password')
+          docker run --rm \
+            -v "$PWD/proxy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -e ACME_EMAIL=ci@example.test \
+            -e MCP_DOMAIN=mcp.example.test \
+            -e MCP_USER=ci \
+            -e MCP_PASSWORD_HASH="$MCP_HASH" \
+            -e SYNGRISI_DOMAIN=visual.example.test \
+            -e WEBQA_DOMAIN=webqa.example.test \
+            -e DASHBOARD_DOMAIN=qa.example.test \
+            -e OPS_USER=ci \
+            -e OPS_PASSWORD_HASH="$OPS_HASH" \
+            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: Validate dashboard JavaScript syntax
         run: node --check dashboard/app.js
