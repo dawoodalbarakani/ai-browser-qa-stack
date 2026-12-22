@@ -134,6 +134,8 @@ services:
       WEBQA_API_URL: http://webqa-be:8000
       WEBQA_API_KEY: ${WEBQA_API_KEY:-}
       WEBQA_DEFAULT_MODEL: ${WEBQA_LLM_DEFAULT_MODEL:-qa-openai}
+    volumes:
+      - ./webqa/uploads:/uploads:ro
     depends_on:
       webqa-be:
         condition: service_healthy

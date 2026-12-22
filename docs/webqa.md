@@ -61,6 +61,8 @@ The endpoint is `https://<WEBQA_MCP_DOMAIN>/mcp`. It uses Caddy Basic Auth at th
 
 Available tools include `run_test`, `get_test_status`, `get_test_report`, `cancel_test`, `list_businesses`, `list_environments`, and business-file management. The `run_test` report language supports `en-US`.
 
+For remote file uploads, place files in the host directory `webqa/uploads/`; it is mounted read-only at `/uploads` inside the MCP service. Call `upload_business_file` with a path such as `/uploads/sample.png`. This avoids pretending the remote MCP container can read paths from the MCP client's workstation.
+
 ## URLs
 
 - English operator dashboard: `https://<DASHBOARD_DOMAIN>`
