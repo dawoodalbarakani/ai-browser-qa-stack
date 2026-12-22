@@ -1,0 +1,6 @@
+# Coolify entrypoint: includes the core stack and the WebQA/dashboard overlay.
+# Docker Compose v2.20+ is required for include support.
+include:
+  - path:
+      - ./compose.yaml
+      - ./compose.webqa.yaml
