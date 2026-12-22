@@ -10,3 +10,5 @@ playwright/.auth/
 .DS_Store
 .idea/
 .vscode/
+webqa/uploads/*
+!webqa/uploads/.gitkeep
