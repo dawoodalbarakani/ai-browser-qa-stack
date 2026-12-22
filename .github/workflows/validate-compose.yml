@@ -38,6 +38,8 @@ jobs:
             caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: Validate dashboard JavaScript syntax
         run: node --check dashboard/app.js
+      - name: Validate browser seccomp profile
+        run: python -m json.tool webqa/seccomp_profile.json >/dev/null
       - name: Build application images
         timeout-minutes: 45
         run: |

@@ -88,6 +88,10 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:./webqa/seccomp_profile.json
+    shm_size: 1gb
     pids_limit: 512
     mem_limit: 6g
     cpus: 3
