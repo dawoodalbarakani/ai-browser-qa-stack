@@ -11,15 +11,21 @@ Instead, the backend image includes the WebQA agent runtime and uses WebQA's doc
 ## Enable
 
 1. Set the required values in `.env`: `WEBQA_DOMAIN`, `DASHBOARD_DOMAIN`, `OPS_USER`, `OPS_PASSWORD_HASH`, `WEBQA_DB_PASSWORD`, `LITELLM_MASTER_KEY`, and provider keys.
-2. Generate a WebQA-specific LiteLLM virtual key from inside the Compose network (no LiteLLM port is published on the host):
+2. Start LiteLLM before generating its restricted WebQA key:
+
+```bash
+docker compose up -d litellm
+```
+
+3. Generate a WebQA-specific LiteLLM virtual key from inside the Compose network (no LiteLLM port is published on the host):
 
 ```bash
 docker compose run --rm --no-deps --entrypoint python litellm -c 'import json,os,urllib.request; body=json.dumps({"models":["qa-openai","qa-anthropic","qa-gemini"],"metadata":{"purpose":"webqa-agent"}}).encode(); req=urllib.request.Request("http://litellm:4000/key/generate",data=body,headers={"Authorization":"Bearer "+os.environ["LITELLM_MASTER_KEY"],"Content-Type":"application/json"}); print(json.load(urllib.request.urlopen(req))["key"])'
 ```
 
-The command runs a one-off container on LiteLLM's private network. Store the returned key as `WEBQA_LLM_API_KEY`; never use the LiteLLM master key as the WebQA application key.
+Store the returned key as `WEBQA_LLM_API_KEY`; never use the LiteLLM master key as the WebQA application key.
 
-3. Generate the Caddy operator password hash:
+4. Generate the Caddy operator password hash:
 
 ```bash
 docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_LONG_OPERATOR_PASSWORD'
@@ -27,7 +33,7 @@ docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_LONG_OPERAT
 
 Set the resulting hash as `OPS_PASSWORD_HASH`.
 
-4. Validate and start the complete stack:
+5. Validate and start the complete stack:
 
 ```bash
 docker compose -f compose.yaml -f compose.webqa.yaml config --quiet
@@ -36,7 +42,7 @@ docker compose -f compose.yaml -f compose.webqa.yaml up -d
 docker compose -f compose.yaml -f compose.webqa.yaml ps
 ```
 
-The backend build downloads WebQA Agent at the pinned `WEBQA_COMMIT`, installs its backend and agent dependencies, and installs Chromium. The frontend is built from the same pinned upstream commit.
+The backend build downloads WebQA Agent at the pinned `WEBQA_COMMIT`, installs backend and agent dependencies sequentially (the upstream dependency sets have different Pydantic minimums), installs Chromium and Nuclei, and installs the optional Chrome DevTools MCP package. The frontend is built from the same pinned upstream commit.
 
 ## URLs
 
