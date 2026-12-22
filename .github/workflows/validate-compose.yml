@@ -69,9 +69,9 @@ jobs:
             -v "$PWD/webqa/init.sql:/docker-entrypoint-initdb.d/init.sql:ro" \
             postgres:15-alpine
           trap 'docker rm -f webqa-db-ci >/dev/null 2>&1 || true' EXIT
-          for attempt in {1..30}; do
-            if docker exec webqa-db-ci pg_isready -U webqa -d webqa >/dev/null 2>&1; then break; fi
+          for attempt in {1..60}; do
+            table_count=$(docker exec webqa-db-ci psql -U webqa -d webqa -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('businesses','environments','test_cases','executions','scheduled_tasks','api_keys','alembic_version')" 2>/dev/null || echo 0)
+            if [ "$table_count" = "7" ]; then break; fi
             sleep 2
           done
-          table_count=$(docker exec webqa-db-ci psql -U webqa -d webqa -tAc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('businesses','environments','test_cases','executions','scheduled_tasks','api_keys','alembic_version')")
           test "$table_count" = "7"
