@@ -35,11 +35,8 @@ services:
     image: ${PLAYWRIGHT_MCP_IMAGE:?Set PLAYWRIGHT_MCP_IMAGE in .env}
     init: true
     restart: unless-stopped
+    # The official image entrypoint already enables headless Chromium and --no-sandbox.
     command:
-      - --headless
-      - --browser
-      - chromium
-      - --no-sandbox
       - --port
       - "8931"
       - --host
