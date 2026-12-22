@@ -20,7 +20,15 @@ docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_MCP_PASSWOR
 docker run --rm caddy:2-alpine caddy hash-password --plaintext 'YOUR_OPERATOR_PASSWORD'
 ```
 
-Generate independent long random values for `LITELLM_MASTER_KEY`, `SYNGRISI_SESSION_STORE_KEY`, and `WEBQA_DB_PASSWORD`. For WebQA, also create a dedicated LiteLLM virtual key as described in [webqa.md](webqa.md).
+Generate independent secrets (run once per value and paste the output into `.env`):
+
+```bash
+printf 'LITELLM_MASTER_KEY=sk-%s\\n' "$(openssl rand -hex 32)"
+printf 'SYNGRISI_SESSION_STORE_KEY=%s\\n' "$(openssl rand -hex 32)"
+printf 'WEBQA_DB_PASSWORD=%s\\n' "$(openssl rand -hex 24)"
+```
+
+For WebQA, also create a dedicated LiteLLM virtual key as described in [webqa.md](webqa.md).
 
 ## Start the core stack
 
