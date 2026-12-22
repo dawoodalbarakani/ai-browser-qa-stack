@@ -57,9 +57,17 @@ jobs:
         timeout-minutes: 45
         run: |
           docker compose -f compose.yaml -f compose.webqa.yaml build --pull syngrisi webqa-be webqa-fe dashboard
-      - name: Smoke-test WebQA MCP module
+      - name: Smoke-test WebQA MCP module and HTTP startup
         run: |
           docker run --rm --entrypoint python ai-browser-qa-webqa-backend:pinned -c "from webqa_agent.mcp_server.server import mcp; assert mcp is not None"
+          docker run -d --name webqa-mcp-smoke --network none --entrypoint python ai-browser-qa-webqa-backend:pinned -c "from webqa_agent.mcp_server.server import mcp; mcp.run(transport='http', host='0.0.0.0', port=8080)"
+          trap 'docker rm -f webqa-mcp-smoke >/dev/null 2>&1 || true' EXIT
+          for attempt in {1..20}; do
+            if docker exec webqa-mcp-smoke python -c "import socket; socket.create_connection(('127.0.0.1',8080),timeout=1).close()" >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          docker logs webqa-mcp-smoke
+          exit 1
       - name: Validate WebQA PostgreSQL bootstrap schema
         run: |
           docker run -d --name webqa-db-ci \
