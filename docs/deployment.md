@@ -3,7 +3,7 @@
 ## Requirements
 
 - Linux host with Docker Engine and Docker Compose v2.
-- DNS A/AAAA records for `MCP_DOMAIN`, `SYNGRISI_DOMAIN`, `WEBQA_DOMAIN`, and `DASHBOARD_DOMAIN` pointing to this host.
+- DNS A/AAAA records for `MCP_DOMAIN`, `SYNGRISI_DOMAIN`, `WEBQA_DOMAIN`, `DASHBOARD_DOMAIN`, and `WEBQA_MCP_DOMAIN` pointing to this host.
 - Inbound TCP 80/443 and UDP 443 if HTTP/3 is desired.
 - Outbound HTTPS access for model providers, npm registry during Syngrisi build, GitHub during WebQA build, and browser test targets.
 
@@ -43,7 +43,8 @@ docker compose -f compose.yaml -f compose.webqa.yaml ps
 - English operator dashboard: `https://<DASHBOARD_DOMAIN>`
 - WebQA Agent: `https://<WEBQA_DOMAIN>`
 - Syngrisi visual testing UI: `https://<SYNGRISI_DOMAIN>`
-- Remote MCP: `https://<MCP_DOMAIN>/mcp`
+- Remote Playwright MCP: `https://<MCP_DOMAIN>/mcp`
+- Remote WebQA MCP: `https://<WEBQA_MCP_DOMAIN>/mcp` (optional; requires a WebQA API key and the `webqa-mcp` profile)
 
 ## Optional Ollama
 

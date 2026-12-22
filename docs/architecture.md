@@ -10,6 +10,7 @@
 | LiteLLM | OpenAI-compatible multi-provider model API | Internal only |
 | WebQA backend | AI test orchestration and job management | Caddy via frontend |
 | WebQA frontend | Test cases, schedules, execution history, API keys | Caddy only |
+| WebQA MCP | Remote Streamable HTTP tools for running tests and reading reports | Caddy only; optional profile |
 | WebQA PostgreSQL | WebQA persistence | Internal only |
 | WebQA Redis | Progress cache and queue-related state | Internal only |
 | Syngrisi | Visual regression UI, baselines, diffs and review | Caddy only |

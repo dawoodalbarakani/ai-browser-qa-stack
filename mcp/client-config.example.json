@@ -3,7 +3,13 @@
     "playwright-remote": {
       "url": "https://mcp.example.com/mcp",
       "headers": {
-        "Authorization": "Basic BASE64_OF_USERNAME_COLON_PASSWORD"
+        "Authorization": "Basic BASE64_OF_MCP_USER_COLON_PASSWORD"
+      }
+    },
+    "webqa-remote": {
+      "url": "https://mcp-webqa.example.com/mcp",
+      "headers": {
+        "Authorization": "Basic BASE64_OF_OPS_USER_COLON_PASSWORD"
       }
     }
   }

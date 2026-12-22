@@ -15,6 +15,14 @@
   respond / "AI Browser QA Stack MCP gateway" 200
 }
 
+{$WEBQA_MCP_DOMAIN} {
+  encode zstd gzip
+  basic_auth {
+    {$OPS_USER} {$OPS_PASSWORD_HASH}
+  }
+  reverse_proxy webqa-mcp:8080
+}
+
 {$SYNGRISI_DOMAIN} {
   encode zstd gzip
   reverse_proxy syngrisi:3000
@@ -48,6 +56,10 @@
 
   handle /mcp {
     redir https://{$MCP_DOMAIN}/mcp permanent
+  }
+
+  handle /webqa-mcp {
+    redir https://{$WEBQA_MCP_DOMAIN}/mcp permanent
   }
 
   reverse_proxy dashboard:80

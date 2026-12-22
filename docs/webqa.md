@@ -44,12 +44,30 @@ docker compose -f compose.yaml -f compose.webqa.yaml ps
 
 The backend build downloads WebQA Agent at the pinned `WEBQA_COMMIT`, installs backend and agent dependencies sequentially (the upstream dependency sets have different Pydantic minimums), installs Chromium and Nuclei, and installs the optional Chrome DevTools MCP package. The frontend is built from the same pinned upstream commit.
 
+## Remote WebQA MCP
+
+The upstream WebQA Agent includes an official MCP server with Streamable HTTP support. This project packages it in the same pinned backend image and exposes it through a separate Caddy hostname with operator Basic Auth.
+
+1. Start the full platform without the `webqa-mcp` profile.
+2. Sign in to WebQA and create an API key under **API Keys**.
+3. Put the key in `WEBQA_API_KEY` in `.env`.
+4. Start the MCP profile:
+
+```bash
+docker compose -f compose.yaml -f compose.webqa.yaml --profile webqa-mcp up -d webqa-mcp
+```
+
+The endpoint is `https://<WEBQA_MCP_DOMAIN>/mcp`. It uses Caddy Basic Auth at the edge and the WebQA API key for backend authorization. The API key is separate from the LiteLLM virtual key. Example client settings are in [mcp/client-config.example.json](../mcp/client-config.example.json).
+
+Available tools include `run_test`, `get_test_status`, `get_test_report`, `cancel_test`, `list_businesses`, `list_environments`, and business-file management. The `run_test` report language supports `en-US`.
+
 ## URLs
 
 - English operator dashboard: `https://<DASHBOARD_DOMAIN>`
 - WebQA Agent: `https://<WEBQA_DOMAIN>`
 - Syngrisi: `https://<SYNGRISI_DOMAIN>`
 - Remote Playwright MCP: `https://<MCP_DOMAIN>/mcp`
+- Remote WebQA MCP (optional profile): `https://<WEBQA_MCP_DOMAIN>/mcp`
 
 The operator dashboard is English and links to each application. The upstream WebQA product UI is not fully localized by this integration and may still display upstream Chinese-language labels. Do not mistake the English operator landing page for a complete translation of the WebQA application.
 

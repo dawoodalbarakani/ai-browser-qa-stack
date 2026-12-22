@@ -116,6 +116,35 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  webqa-mcp:
+    image: ai-browser-qa-webqa-backend:${WEBQA_IMAGE_TAG:-pinned}
+    profiles: ["webqa-mcp"]
+    restart: unless-stopped
+    command:
+      - webqa-mcp-server
+      - --transport
+      - streamable-http
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+    environment:
+      WEBQA_API_URL: http://webqa-be:8000
+      WEBQA_API_KEY: ${WEBQA_API_KEY:?Create an API key in the WebQA UI}
+      WEBQA_DEFAULT_MODEL: ${WEBQA_LLM_DEFAULT_MODEL:-qa-openai}
+    depends_on:
+      webqa-be:
+        condition: service_healthy
+    networks:
+      - edge
+      - webqa_data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
+    mem_limit: 512m
+
   dashboard:
     build:
       context: ./dashboard

@@ -7,6 +7,7 @@ Self-hosted platform for AI-assisted browser testing, remote Playwright MCP, mul
 ## Features
 
 - Remote Playwright MCP over HTTPS with gateway Basic Auth.
+- Optional remote WebQA MCP server exposing AI test execution, status, reports, and project tools over Streamable HTTP.
 - LiteLLM routing for OpenAI, Anthropic, Gemini, and optional Ollama.
 - Syngrisi visual regression UI, baselines, diffs, and Playwright SDK integration.
 - Optional WebQA Agent test orchestration, PostgreSQL, and Redis.
@@ -64,7 +65,8 @@ Endpoints:
 - English operator dashboard: `https://<DASHBOARD_DOMAIN>`
 - WebQA Agent: `https://<WEBQA_DOMAIN>`
 - Syngrisi visual testing: `https://<SYNGRISI_DOMAIN>`
-- Remote MCP: `https://<MCP_DOMAIN>/mcp`
+- Remote Playwright MCP: `https://<MCP_DOMAIN>/mcp`
+- Optional WebQA MCP: `https://<WEBQA_MCP_DOMAIN>/mcp` (enable after creating a WebQA API key)
 
 Try the [runnable Playwright + Syngrisi visual example](examples/visual-playwright/README.md). Read [deployment](docs/deployment.md), [WebQA integration](docs/webqa.md), [Syngrisi integration](docs/syngrisi.md), [architecture](docs/architecture.md), and [security](docs/security.md).
 
