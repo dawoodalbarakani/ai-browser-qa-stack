@@ -70,7 +70,7 @@ Endpoints:
 - Remote Playwright MCP: `https://<MCP_DOMAIN>/mcp`
 - Optional WebQA MCP: `https://<WEBQA_MCP_DOMAIN>/mcp` (enable after creating a WebQA API key)
 
-Try the [runnable Playwright + Syngrisi visual example](examples/visual-playwright/README.md). Read [deployment](docs/deployment.md), [WebQA integration](docs/webqa.md), [Syngrisi integration](docs/syngrisi.md), [architecture](docs/architecture.md), and [security](docs/security.md).
+Create and restore state backups with `bash scripts/backup.sh` and the guarded procedure in [backup and restore](docs/backup-restore.md). Keep encrypted off-host copies.\n\nTry the [runnable Playwright + Syngrisi visual example](examples/visual-playwright/README.md). Read [deployment](docs/deployment.md), [WebQA integration](docs/webqa.md), [Syngrisi integration](docs/syngrisi.md), [architecture](docs/architecture.md), and [security](docs/security.md).
 
 ## Model routing
 
