@@ -7,6 +7,18 @@
 - Inbound TCP 80/443 and UDP 443 if HTTP/3 is desired.
 - Outbound HTTPS access for model providers, npm registry during Syngrisi build, GitHub during WebQA build, and browser test targets.
 
+## Coolify deployment
+
+When deploying behind Coolify's managed Traefik proxy, keep the `caddy` service disabled (it is assigned the `standalone` profile). Do not publish host ports 80/443 from application containers. Configure the Compose application domains in Coolify by service name:
+
+- `dashboard`: `https://browser.momken.com`
+- `webqa-fe`: dedicated WebQA hostname
+- `syngrisi`: dedicated visual-regression hostname
+- `playwright-mcp`: dedicated MCP hostname, protected by an authentication layer before exposing it
+- `webqa-mcp`: optional dedicated MCP hostname; enable only after creating and configuring the WebQA API key
+
+Set all required environment variables in the Coolify application's Environment Variables panel. Do not commit `.env` or secret values. The current stack expects provider keys, LiteLLM master key, Syngrisi session key, WebQA database password, and WebQA LiteLLM virtual key. Confirm the additional Compose-file support in your Coolify version before adding `compose.webqa.yaml`; if unavailable, deploy the core stack and WebQA overlay as separate Compose resources on shared private networks.
+
 ## Bootstrap
 
 ```bash
