@@ -34,19 +34,8 @@
     {$OPS_USER} {$OPS_PASSWORD_HASH}
   }
 
-  handle /health/webqa {
-    rewrite * /health
-    reverse_proxy webqa-be:8000
-  }
-
-  handle /health/syngrisi {
-    rewrite * /
-    reverse_proxy syngrisi:3000
-  }
-
-  handle /health/litellm {
-    rewrite * /health/liveliness
-    reverse_proxy litellm:4000
+  handle /health/* {
+    reverse_proxy dashboard:8080
   }
 
   handle /webqa {

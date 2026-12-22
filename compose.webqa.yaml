@@ -123,8 +123,18 @@ services:
     restart: unless-stopped
     networks:
       - edge
+      - webqa_data
+      - model_egress
+    user: "101:101"
+    read_only: true
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true
+    tmpfs:
+      - /var/cache/nginx:size=32m,uid=101,gid=101
+      - /var/run:size=8m,uid=101,gid=101
+      - /tmp:size=16m,uid=101,gid=101
 
 networks:
   webqa_data:
