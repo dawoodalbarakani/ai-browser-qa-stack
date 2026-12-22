@@ -34,7 +34,6 @@ WORKDIR /opt/webqa
 # requirements require pydantic >=2.11.7; the agent dependency set must win.
 RUN pip install --no-cache-dir --default-timeout=300 -r backend/requirements.txt \
     && pip install --no-cache-dir --default-timeout=300 -r webqa_agent/requirements.txt \
-    && pip install --no-cache-dir --no-deps -e . \
     && npm --prefix webqa_agent install --omit=dev \
     && npm install --global chrome-devtools-mcp@latest \
     && playwright install chromium \

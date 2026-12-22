@@ -121,15 +121,9 @@ services:
     profiles: ["webqa-mcp"]
     restart: unless-stopped
     command:
-      - fastmcp
-      - run
-      - webqa_agent/mcp_server/server.py:mcp
-      - --transport
-      - streamable-http
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8080"
+      - python
+      - -c
+      - "from webqa_agent.mcp_server.server import mcp; mcp.run(transport='http', host='0.0.0.0', port=8080)"
     environment:
       WEBQA_API_URL: http://webqa-be:8000
       WEBQA_API_KEY: ${WEBQA_API_KEY:-}
