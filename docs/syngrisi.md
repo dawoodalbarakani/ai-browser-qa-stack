@@ -17,7 +17,7 @@ The Syngrisi UI is served over HTTPS at `https://<SYNGRISI_DOMAIN>` through Cadd
 Set these values in `.env`:
 
 - `SYNGRISI_DOMAIN`: DNS name routed to this host.
-- `SYNGRISI_NPM_TAG`: upstream npm release tag. Replace `latest` with a tested version for repeatable production builds.
+- `SYNGRISI_NPM_TAG`: upstream npm release tag. The template pins `3.19.1`; keep it pinned to a tested version for repeatable builds.
 - `SYNGRISI_SESSION_STORE_KEY`: long random secret, kept stable between restarts.
 - `SYNGRISI_AUTH=true`: keep application authentication enabled.
 - `MONGODB_IMAGE`: MongoDB 8.0 image; the database is isolated on an internal network.
@@ -86,7 +86,7 @@ Set `SYNGRISI_URL` to the public HTTPS hostname when tests run outside this Comp
 ## Operational notes
 
 - Back up MongoDB and both Syngrisi volumes before upgrades.
-- Pin `SYNGRISI_NPM_TAG` and `MONGODB_IMAGE` to tested versions in production.
+- Keep `SYNGRISI_NPM_TAG` pinned (default `3.19.1`) and pin `MONGODB_IMAGE` to a tested patch/digest in production.
 - The upstream Dockerfile installs the package during image build; builds require npm registry access.
 - The MongoDB service intentionally has no published host port and no authentication because it is isolated on an internal Docker network. Do not attach untrusted containers to `syngrisi_data`.
 - Review upstream Syngrisi release notes before upgrading its app or database.
