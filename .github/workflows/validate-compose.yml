@@ -53,3 +53,7 @@ jobs:
         timeout-minutes: 45
         run: |
           docker compose -f compose.yaml -f compose.webqa.yaml build --pull syngrisi webqa-be webqa-fe dashboard
+      - name: Smoke-test WebQA MCP module and CLI
+        run: |
+          docker run --rm --entrypoint python ai-browser-qa-webqa-backend:pinned -c "from webqa_agent.mcp_server.server import mcp; assert mcp is not None"
+          docker run --rm --entrypoint fastmcp ai-browser-qa-webqa-backend:pinned run --help | grep -q streamable-http
