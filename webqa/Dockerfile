@@ -39,7 +39,7 @@ RUN pip install --no-cache-dir --default-timeout=300 -r backend/requirements.txt
     && npm --prefix webqa_agent install --omit=dev \
     && npm install --global chrome-devtools-mcp@latest \
     && playwright install chromium \
-    && CHROMIUM="$(find /ms-playwright -type f \\( -path '*/chrome-linux/chrome' -o -path '*/chrome-linux64/chrome' \\) 2>/dev/null | head -1)" \
+    && CHROMIUM="$(find /ms-playwright -type f \( -path '*/chrome-linux/chrome' -o -path '*/chrome-linux64/chrome' \) 2>/dev/null | head -1)" \
     && test -n "$CHROMIUM" \
     && ln -sf "$CHROMIUM" /usr/local/bin/chromium-pw \
     && /usr/local/bin/chromium-pw --version \
